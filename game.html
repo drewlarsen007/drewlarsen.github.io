@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>F1 Grid Race Game</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0b0b0b;
+  color: white;
+  text-align: center;
+  overflow-x: hidden;
+}
+
+h1 { margin-top: 15px; }
+
+/* HOME BUTTON */
+.home-btn {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  background: #ffffff10;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: bold;
+  border: 1px solid #ffffff30;
+  transition: 0.2s;
+}
+
+.home-btn:hover {
+  background: #ffffff25;
+  transform: scale(1.05);
+}
+
+/* TRACK */
+.track {
+  width: 95%;
+  max-width: 900px;
+  height: 260px;
+  margin: 20px auto;
+  background: #2a2a2a;
+  border-radius: 14px;
+  position: relative;
+  overflow: hidden;
+  border: 3px solid #444;
+}
+
+/* LANES */
+.lane {
+  position: absolute;
+  width: 100%;
+  height: 20%;
+  display: flex;
+  align-items: center;
+}
+
+#lane1 { top: 0%; }
+#lane2 { top: 20%; }
+#lane3 { top: 40%; }
+#lane4 { top: 60%; }
+#lane5 { top: 80%; }
+
+/* FINISH */
+.finish {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 12px;
+  height: 100%;
+  background: repeating-linear-gradient(
+    white 0 10px,
+    black 10px 20px
+  );
+}
+
+/* CAR */
+.car {
+  width: 70px;
+  height: 26px;
+  position: absolute;
+  left: 0;
+  transform: translateY(-50%);
+  border-radius: 6px;
+  transition: transform 0.05s linear;
+}
+
+.car::before {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 12px;
+  background: rgba(255,255,255,0.7);
+  top: 7px;
+  left: 24px;
+  border-radius: 3px;
+}
+
+.car::after {
+  content: "";
+  position: absolute;
+  width: 70px;
+  height: 5px;
+  background: black;
+  top: -4px;
+  left: 0;
+  border-radius: 4px;
+  box-shadow: 0 25px 0 black;
+}
+
+/* COLORS */
+#car1 { background: red; }
+#car2 { background: blue; }
+#car3 { background: lime; }
+#car4 { background: yellow; }
+#car5 { background: orange; }
+
+/* UI */
+button {
+  padding: 8px 12px;
+  margin: 4px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+}
+
+.score {
+  font-size: 18px;
+  margin-top: 10px;
+}
+
+#result {
+  margin-top: 10px;
+  font-size: 18px;
+}
+
+#lights {
+  font-size: 28px;
+  height: 40px;
+  margin-top: 10px;
+}
+
+#resetBtn {
+  display: none;
+  margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🏠 HOME BUTTON -->
+<a href="index.html" class="home-btn">🏠 Home</a>
+
+<h1>🏁 F1 Grid Race Game</h1>
+
+<div class="score">
+  You: <span id="userScore">0</span> | CPU: <span id="cpuScore">0</span> | First to 20 wins
+</div>
+
+<div id="lights"></div>
+
+<p>Pick your car:</p>
+
+<button onclick="selectCar(1)">Red</button>
+<button onclick="selectCar(2)">Blue</button>
+<button onclick="selectCar(3)">Green</button>
+<button onclick="selectCar(4)">Yellow</button>
+<button onclick="selectCar(5)">Orange</button>
+
+<div class="track">
+  <div class="lane" id="lane1"><div id="car1" class="car"></div></div>
+  <div class="lane" id="lane2"><div id="car2" class="car"></div></div>
+  <div class="lane" id="lane3"><div id="car3" class="car"></div></div>
+  <div class="lane" id="lane4"><div id="car4" class="car"></div></div>
+  <div class="lane" id="lane5"><div id="car5" class="car"></div></div>
+
+  <div class="finish"></div>
+</div>
+
+<button onclick="startRace()">Start Race</button>
+<button id="resetBtn" onclick="resetGame()">Play Again</button>
+
+<div id="result"></div>
+
+<script>
+let userScore = 0;
+let cpuScore = 0;
+
+let userCarChoice = null;
+let cpuCarChoice = null;
+
+let racing = false;
+let raceLocked = false;
+
+const carColors = {
+  1: "Red",
+  2: "Blue",
+  3: "Green",
+  4: "Yellow",
+  5: "Orange"
+};
+
+function selectCar(num) {
+  if (raceLocked) return;
+
+  userCarChoice = num;
+  document.getElementById("result").innerText =
+    "You selected " + carColors[num] + " car";
+}
+
+function resetGame() {
+  userScore = 0;
+  cpuScore = 0;
+  userCarChoice = null;
+  cpuCarChoice = null;
+  raceLocked = false;
+
+  document.getElementById("userScore").innerText = 0;
+  document.getElementById("cpuScore").innerText = 0;
+  document.getElementById("result").innerText = "";
+  document.getElementById("lights").innerText = "";
+  document.getElementById("resetBtn").style.display = "none";
+}
+
+function checkChampionship() {
+  if (userScore >= 20) {
+    document.getElementById("result").innerText =
+      "🏆 YOU WIN THE CHAMPIONSHIP!";
+    raceLocked = true;
+    document.getElementById("resetBtn").style.display = "inline-block";
+    return true;
+  }
+
+  if (cpuScore >= 20) {
+    document.getElementById("result").innerText =
+      "🤖 CPU WINS THE CHAMPIONSHIP!";
+    raceLocked = true;
+    document.getElementById("resetBtn").style.display = "inline-block";
+    return true;
+  }
+
+  return false;
+}
+
+function showLights(callback) {
+  let lights = document.getElementById("lights");
+  let count = 5;
+
+  let interval = setInterval(() => {
+    if (count > 0) {
+      lights.innerText = "🚦 " + count;
+    } else if (count === 0) {
+      lights.innerText = "🏁 LIGHTS OUT AND AWAY WE GO!";
+    } else {
+      clearInterval(interval);
+      setTimeout(() => {
+        lights.innerText = "";
+        callback();
+      }, 800);
+    }
+    count--;
+  }, 700);
+}
+
+function startRace() {
+  if (racing || raceLocked) return;
+  if (!userCarChoice) {
+    document.getElementById("result").innerText = "Pick a car first!";
+    return;
+  }
+
+  racing = true;
+
+  cpuCarChoice = Math.floor(Math.random() * 5) + 1;
+
+  document.getElementById("result").innerText =
+    "CPU picked " + carColors[cpuCarChoice] + " car...";
+
+  let cars = [];
+  for (let i = 1; i <= 5; i++) {
+    cars[i] = document.getElementById("car" + i);
+    cars[i].style.transform = "translateX(0px)";
+  }
+
+  let trackWidth = document.querySelector(".track").clientWidth - 80;
+
+  let positions = [0,0,0,0,0,0];
+  let speed = [];
+  let finishOrder = [];
+
+  for (let i = 1; i <= 5; i++) {
+    speed[i] = Math.random() * 2 + 2.5;
+  }
+
+  showLights(() => {
+
+    let race = setInterval(() => {
+
+      for (let i = 1; i <= 5; i++) {
+
+        if (finishOrder.includes(i)) continue;
+
+        speed[i] += (Math.random() - 0.5) * 1.3;
+
+        if (Math.random() < 0.04) speed[i] += 2.2;
+        if (Math.random() < 0.04) speed[i] -= 2.0;
+
+        if (speed[i] < 1.5) speed[i] = 1.5;
+        if (speed[i] > 6) speed[i] = 6;
+
+        positions[i] += speed[i];
+
+        cars[i].style.transform =
+          `translateX(${positions[i]}px)`;
+
+        if (positions[i] >= trackWidth) {
+          finishOrder.push(i);
+        }
+      }
+
+      if (finishOrder.length === 5) {
+        clearInterval(race);
+        racing = false;
+
+        let points = [5,4,3,2,1];
+
+        let userPoints = 0;
+        let cpuPoints = 0;
+
+        for (let i = 0; i < 5; i++) {
+          let car = finishOrder[i];
+          let pts = points[i];
+
+          if (car === userCarChoice) userPoints += pts;
+          if (car === cpuCarChoice) cpuPoints += pts;
+        }
+
+        userScore += userPoints;
+        cpuScore += cpuPoints;
+
+        document.getElementById("userScore").innerText = userScore;
+        document.getElementById("cpuScore").innerText = cpuScore;
+
+        document.getElementById("result").innerText =
+          `Finish! You +${userPoints} pts | CPU (${carColors[cpuCarChoice]}) +${cpuPoints} pts`;
+
+        userCarChoice = null;
+
+        checkChampionship();
+      }
+
+    }, 25);
+  });
+}
+</script>
+
+</body>
+</html>

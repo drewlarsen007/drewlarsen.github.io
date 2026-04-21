@@ -1,0 +1,80 @@
+/* Body styling */
+body {
+    background-color: powderblue;
+    font-family: Arial, Helvetica, sans-serif;
+    text-align: center;
+
+    border: 5px solid black;
+    margin: 20px;
+    padding: 20px;
+}
+
+/* Paragraph text */
+p {
+    font-size: 16px;
+    color: black;
+}
+
+/* Top title underline */
+#top {
+    text-decoration: underline;
+}
+
+/* Header */
+.header {
+    background-color: white;
+    padding: 10px;
+    margin-bottom: 15px;
+}
+
+/* Navigation links */
+nav a {
+    font-weight: bold;
+    text-decoration: none;
+    color: black;
+}
+
+/* Main content area */
+.mainbody {
+    background-color: lightgray;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+/* Footer */
+.footer {
+    background-color: white;
+    padding: 10px;
+    margin-top: 20px;
+}
+
+/* Center lists so bullets do not jump left */
+ol,
+ul {
+    list-style-position: inside;
+    padding-left: 0;
+    margin-left: 0;
+    text-align: center;
+}
+
+li {
+    text-align: center;
+}
+
+/* Tableau wrapper to keep inside page borders */
+.tableau-wrapper {
+    max-width: 100%;
+    margin: 40px auto;
+    padding: 20px;
+    background-color: lightgray;
+}
+
+/* Tableau sizing */
+.tableauPlaceholder {
+    width: 100%;
+}
+
+.tableauViz {
+    width: 100%;
+    height: 700px;
+}
